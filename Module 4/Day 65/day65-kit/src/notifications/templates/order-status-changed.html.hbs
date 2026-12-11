@@ -1,0 +1,6 @@
+{{> header }}
+<h1 style="font-size:22px;margin:0 0 12px;">Your order is {{statusLabel}}</h1>
+<p>Selam {{customer}},</p>
+<p>Your {{restaurantName}} order #{{id}} ({{formatEtb totalSantim}}) is now <strong>{{statusLabel}}</strong>.</p>
+<p><a href="{{appUrl}}/orders/{{id}}" style="display:inline-block;padding:12px 20px;background:#1f6f43;color:#ffffff;text-decoration:none;border-radius:6px;">Track this order</a></p>
+{{> footer }}

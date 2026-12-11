@@ -1,0 +1,75 @@
+@host = http://localhost:3000/api
+
+### list every restaurant -> 200
+GET {{host}}/restaurants
+
+### filter by delivery area -> 200, two records
+GET {{host}}/restaurants?area=Bole
+
+### bad area -> 400
+GET {{host}}/restaurants?area=Adama
+
+### only open restaurants -> 200
+GET {{host}}/restaurants/open
+
+### one restaurant -> 200
+GET {{host}}/restaurants/1
+
+### one that does not exist -> 404, not 500
+GET {{host}}/restaurants/99
+
+### id is not a number -> 400
+GET {{host}}/restaurants/abc
+
+### create one -> 201
+POST {{host}}/restaurants
+Content-Type: application/json
+
+{ "name": "Sishu", "area": "Kazanchis" }
+
+### duplicate name -> 409
+POST {{host}}/restaurants
+Content-Type: application/json
+
+{ "name": "Sishu", "area": "Bole" }
+
+### unknown field -> 400
+POST {{host}}/restaurants
+Content-Type: application/json
+
+{ "name": "Test", "area": "Bole", "id": 99 }
+
+### ---------------- dishes ----------------
+
+### list every dish -> 200
+GET {{host}}/dishes
+
+### dishes of restaurant 1 -> 200
+GET {{host}}/dishes?restaurantId=1
+
+### one dish -> 200
+GET {{host}}/dishes/1
+
+### dish that does not exist -> 404
+GET {{host}}/dishes/99
+
+### create a dish -> 201
+POST {{host}}/dishes
+Content-Type: application/json
+
+{ "restaurantId": 2, "name": "Dulet", "priceSantim": 22000 }
+
+### dish for a restaurant that does not exist -> 422
+POST {{host}}/dishes
+Content-Type: application/json
+
+{ "restaurantId": 99, "name": "Ghost", "priceSantim": 100 }
+
+### price below 1 -> 400
+POST {{host}}/dishes
+Content-Type: application/json
+
+{ "restaurantId": 1, "name": "Free", "priceSantim": 0 }
+
+### stretch: dishes of one restaurant -> 200
+GET {{host}}/restaurants/1/dishes
