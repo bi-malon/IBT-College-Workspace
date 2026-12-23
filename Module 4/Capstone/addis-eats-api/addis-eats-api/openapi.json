@@ -1,0 +1,1223 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/restaurants": {
+      "get": {
+        "description": "Closed restaurants are included; check isOpen before offering one to a customer.",
+        "operationId": "RestaurantsController_findAll",
+        "parameters": [
+          {
+            "name": "area",
+            "required": false,
+            "in": "query",
+            "description": "Only restaurants in this area. Anything else is a 400, not an empty list.",
+            "schema": {
+              "example": "Bole",
+              "type": "string",
+              "enum": [
+                "Bole",
+                "Kazanchis",
+                "Piassa",
+                "Megenagna"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Possibly empty list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RestaurantDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "area is not Bole, Kazanchis, Piassa or Megenagna, or an unknown query parameter was sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Only when the server has an API key configured: x-api-key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List restaurants, optionally only those in one delivery area",
+        "tags": [
+          "restaurants"
+        ]
+      },
+      "post": {
+        "description": "The server assigns the id. Sending an id, or any field not listed below, is a 400.",
+        "operationId": "RestaurantsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRestaurantDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created. isOpen defaults to true.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestaurantDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, name not 2-80 characters, area not one of the four, isOpen not a boolean, or an unknown field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Only when the server has an API key configured: x-api-key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A restaurant with this name already exists (case-insensitive).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Create a restaurant",
+        "tags": [
+          "restaurants"
+        ]
+      }
+    },
+    "/api/restaurants/open": {
+      "get": {
+        "operationId": "RestaurantsController_findOpen",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RestaurantDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Only when the server has an API key configured: x-api-key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List only the restaurants that are open right now",
+        "tags": [
+          "restaurants"
+        ]
+      }
+    },
+    "/api/restaurants/{id}": {
+      "get": {
+        "operationId": "RestaurantsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Restaurant id (whole number).",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RestaurantDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id is not a whole number, for example /restaurants/abc.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Only when the server has an API key configured: x-api-key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No restaurant has this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Get one restaurant by id",
+        "tags": [
+          "restaurants"
+        ]
+      }
+    },
+    "/api/dishes": {
+      "get": {
+        "operationId": "DishesController_findAll",
+        "parameters": [
+          {
+            "name": "restaurantId",
+            "required": false,
+            "in": "query",
+            "description": "Only the dishes of this restaurant.",
+            "schema": {
+              "minimum": 1,
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Possibly empty list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DishDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "restaurantId is not a whole number of at least 1, or an unknown query parameter was sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Only when the server has an API key configured: x-api-key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List dishes, optionally only those on one restaurant menu",
+        "tags": [
+          "dishes"
+        ]
+      },
+      "post": {
+        "description": "The server assigns the id. The price is whole santim, never birr.",
+        "operationId": "DishesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDishDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DishDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON, restaurantId missing or below 1, name not 2-80 characters, priceSantim not a whole number from 1 to 10,000,000, or an unknown field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Only when the server has an API key configured: x-api-key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The body is valid but restaurantId does not refer to an existing restaurant.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Add a dish to a restaurant menu",
+        "tags": [
+          "dishes"
+        ]
+      }
+    },
+    "/api/dishes/{id}": {
+      "get": {
+        "operationId": "DishesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Dish id (whole number).",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DishDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id is not a whole number.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Only when the server has an API key configured: x-api-key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No dish has this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Get one dish by id",
+        "tags": [
+          "dishes"
+        ]
+      }
+    },
+    "/api/restaurants/{restaurantId}/dishes": {
+      "get": {
+        "operationId": "RestaurantDishesController_findForRestaurant",
+        "parameters": [
+          {
+            "name": "restaurantId",
+            "required": true,
+            "in": "path",
+            "description": "Restaurant id (whole number).",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Empty list if the restaurant has no dishes yet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DishDto"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "restaurantId is not a whole number.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Only when the server has an API key configured: x-api-key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No restaurant has this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List the dishes on one restaurant menu",
+        "tags": [
+          "dishes"
+        ]
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "operationId": "OrdersController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Empty until the first order is placed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderDto"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Only when the server has an API key configured: x-api-key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "List every order, oldest first",
+        "tags": [
+          "orders"
+        ]
+      },
+      "post": {
+        "description": "The total is computed by the server from the dish prices (in santim). Do not send totalSantim: it is rejected. Checks run in a fixed order: restaurant exists, restaurant is open, then the dishes.",
+        "operationId": "OrdersController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created with status PENDING.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON; phone is not a TeleBirr number; lines empty, a line without dishId or with quantity outside 1-20, or the same dish twice; isScheduled is true without a future scheduledFor; or an unknown field (including totalSantim).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Only when the server has an API key configured: x-api-key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The restaurant does not exist, or one of the dishes does not exist.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The restaurant exists but is closed and is not taking orders.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A dish exists but is not on the menu of the restaurant being ordered from.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Place an order",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/orders/{id}": {
+      "get": {
+        "operationId": "OrdersController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Order id (whole number).",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id is not a whole number.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Only when the server has an API key configured: x-api-key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No order has this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Get one order by id",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/orders/{id}/status": {
+      "patch": {
+        "description": "Legal moves: PENDING to PREPARING or CANCELLED; PREPARING to ON_THE_WAY or CANCELLED; ON_THE_WAY to DELIVERED. DELIVERED and CANCELLED are final.",
+        "operationId": "OrdersController_updateStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "description": "Order id (whole number).",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOrderStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The order with its new status.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "id is not a whole number, or status is not one of the five values.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Only when the server has an API key configured: x-api-key is missing or wrong.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No order has this id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The status is a real value but the order cannot move there from its current status (for example DELIVERED to PENDING). Re-read the order instead of retrying.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBodyDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "api-key": []
+          }
+        ],
+        "summary": "Move an order to its next status",
+        "tags": [
+          "orders"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Addis Eats API",
+    "description": "Food delivery for Addis Ababa. Money is in santim (24000 = 240.00 ETB), never birr; phone numbers are TeleBirr format (09xxxxxxxx or +2519xxxxxxxx). Every error has the same five fields: statusCode, message, path, timestamp, requestId.",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [
+    {
+      "name": "restaurants",
+      "description": "Kitchens that take orders"
+    },
+    {
+      "name": "dishes",
+      "description": "Items on a restaurant menu"
+    },
+    {
+      "name": "orders",
+      "description": "A basket and its state"
+    }
+  ],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "api-key": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key"
+      }
+    },
+    "schemas": {
+      "ErrorBodyDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "A sentence for a person, or a list of sentences for validation failures (for example \"lines.0.dishId must be a positive number\").",
+            "example": "Restaurant 99 not found"
+          },
+          "statusCode": {
+            "type": "number",
+            "description": "The HTTP status, repeated in the body.",
+            "example": 404
+          },
+          "path": {
+            "type": "string",
+            "description": "The URL that was requested.",
+            "example": "/api/restaurants/99"
+          },
+          "timestamp": {
+            "type": "string",
+            "description": "When the error was produced (ISO 8601, UTC).",
+            "example": "2026-12-12T08:30:00.000Z"
+          },
+          "requestId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Echo of your x-request-id header, or one the server generated. Quote it when reporting a problem.",
+            "example": "9b2f3c1e-6a53-4d1c-8d8e-2f6f5d7c1a10"
+          }
+        },
+        "required": [
+          "message",
+          "statusCode",
+          "path",
+          "timestamp",
+          "requestId"
+        ]
+      },
+      "RestaurantDto": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "description": "One of the four Addis Ababa delivery areas.",
+            "enum": [
+              "Bole",
+              "Kazanchis",
+              "Piassa",
+              "Megenagna"
+            ],
+            "type": "string",
+            "example": "Bole"
+          },
+          "id": {
+            "type": "number",
+            "description": "Assigned by the server.",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Yod Abyssinia"
+          },
+          "isOpen": {
+            "type": "boolean",
+            "description": "Closed restaurants still appear in lists; check this before ordering.",
+            "example": true
+          }
+        },
+        "required": [
+          "area",
+          "id",
+          "name",
+          "isOpen"
+        ]
+      },
+      "CreateRestaurantDto": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "description": "One of the four Addis Ababa delivery areas.",
+            "enum": [
+              "Bole",
+              "Kazanchis",
+              "Piassa",
+              "Megenagna"
+            ],
+            "type": "string",
+            "example": "Kazanchis"
+          },
+          "name": {
+            "type": "string",
+            "description": "Must be unique (case-insensitive). 2 to 80 characters.",
+            "example": "Sishu",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "isOpen": {
+            "type": "boolean",
+            "description": "Defaults to true when omitted.",
+            "example": true
+          }
+        },
+        "required": [
+          "area",
+          "name"
+        ]
+      },
+      "DishDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "number",
+            "description": "Assigned by the server.",
+            "example": 1
+          },
+          "restaurantId": {
+            "type": "number",
+            "description": "The restaurant whose menu this dish is on.",
+            "example": 1
+          },
+          "name": {
+            "type": "string",
+            "example": "Doro Wat"
+          },
+          "priceSantim": {
+            "type": "number",
+            "description": "Whole santim. 32000 is 320.00 ETB.",
+            "example": 32000
+          }
+        },
+        "required": [
+          "id",
+          "restaurantId",
+          "name",
+          "priceSantim"
+        ]
+      },
+      "CreateDishDto": {
+        "type": "object",
+        "properties": {
+          "restaurantId": {
+            "type": "number",
+            "description": "The restaurant whose menu gets this dish. It must already exist, otherwise 422.",
+            "example": 1,
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "description": "2 to 80 characters.",
+            "example": "Dulet",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "priceSantim": {
+            "type": "number",
+            "description": "Whole santim, 1 to 10,000,000. 22000 is 220.00 ETB.",
+            "example": 22000
+          }
+        },
+        "required": [
+          "restaurantId",
+          "name",
+          "priceSantim"
+        ]
+      },
+      "OrderLineView": {
+        "type": "object",
+        "properties": {
+          "dishId": {
+            "type": "number",
+            "example": 1
+          },
+          "quantity": {
+            "type": "number",
+            "example": 2
+          }
+        },
+        "required": [
+          "dishId",
+          "quantity"
+        ]
+      },
+      "OrderDto": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "enum": [
+              "Bole",
+              "Kazanchis",
+              "Piassa",
+              "Megenagna"
+            ],
+            "type": "string",
+            "example": "Bole"
+          },
+          "lines": {
+            "example": [
+              {
+                "dishId": 1,
+                "quantity": 2
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderLineView"
+            }
+          },
+          "scheduledFor": {
+            "type": "string",
+            "nullable": true,
+            "description": "ISO 8601 time the order is for, or null if it is not scheduled.",
+            "example": "2030-01-01T09:00:00.000Z"
+          },
+          "status": {
+            "description": "Moves only along PENDING -> PREPARING -> ON_THE_WAY -> DELIVERED, or to CANCELLED from PENDING or PREPARING.",
+            "enum": [
+              "PENDING",
+              "PREPARING",
+              "ON_THE_WAY",
+              "DELIVERED",
+              "CANCELLED"
+            ],
+            "type": "string",
+            "example": "PENDING"
+          },
+          "id": {
+            "type": "number",
+            "description": "Assigned by the server.",
+            "example": 1
+          },
+          "customer": {
+            "type": "string",
+            "example": "Abebe Bekele"
+          },
+          "phone": {
+            "type": "string",
+            "description": "TeleBirr number, exactly as it was sent.",
+            "example": "0912345678"
+          },
+          "email": {
+            "type": "string",
+            "description": "Where the confirmation was sent, if given.",
+            "example": "abebe@example.et"
+          },
+          "restaurantId": {
+            "type": "number",
+            "example": 1
+          },
+          "isScheduled": {
+            "type": "boolean",
+            "example": false
+          },
+          "totalSantim": {
+            "type": "number",
+            "description": "Whole santim. 82000 is 820.00 ETB. Computed from the lines; ignored (in fact rejected) if sent.",
+            "example": 82000
+          }
+        },
+        "required": [
+          "area",
+          "lines",
+          "scheduledFor",
+          "status",
+          "id",
+          "customer",
+          "phone",
+          "restaurantId",
+          "isScheduled",
+          "totalSantim"
+        ]
+      },
+      "OrderLineDto": {
+        "type": "object",
+        "properties": {
+          "dishId": {
+            "type": "number",
+            "description": "A dish on the menu of the restaurant being ordered from.",
+            "example": 1,
+            "minimum": 1
+          },
+          "quantity": {
+            "type": "number",
+            "description": "1 to 20.",
+            "example": 2,
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "required": [
+          "dishId",
+          "quantity"
+        ]
+      },
+      "CreateOrderDto": {
+        "type": "object",
+        "properties": {
+          "area": {
+            "description": "Delivery area.",
+            "enum": [
+              "Bole",
+              "Kazanchis",
+              "Piassa",
+              "Megenagna"
+            ],
+            "type": "string",
+            "example": "Bole"
+          },
+          "lines": {
+            "description": "At least one line. The same dish may appear only once: raise the quantity instead.",
+            "minItems": 1,
+            "example": [
+              {
+                "dishId": 1,
+                "quantity": 2
+              }
+            ],
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OrderLineDto"
+            }
+          },
+          "scheduledFor": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Required, and must be in the future, when isScheduled is true. Ignored otherwise.",
+            "example": "2030-01-01T09:00:00.000Z"
+          },
+          "customer": {
+            "type": "string",
+            "description": "2 to 80 characters.",
+            "example": "Abebe Bekele",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "phone": {
+            "type": "string",
+            "description": "TeleBirr number: 09xxxxxxxx or +2519xxxxxxxx.",
+            "example": "0912345678"
+          },
+          "email": {
+            "type": "string",
+            "description": "Where the confirmation email goes. Optional.",
+            "example": "abebe@example.et",
+            "format": "email"
+          },
+          "restaurantId": {
+            "type": "number",
+            "description": "The restaurant to order from. It must exist (404) and be open (409).",
+            "example": 1,
+            "minimum": 1
+          },
+          "isScheduled": {
+            "type": "boolean",
+            "description": "Set to true to schedule the order; then scheduledFor is required.",
+            "example": false
+          }
+        },
+        "required": [
+          "area",
+          "lines",
+          "customer",
+          "phone",
+          "restaurantId"
+        ]
+      },
+      "UpdateOrderStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "description": "The status to move to. A legal value can still be refused (409) if the order's current status does not allow it.",
+            "enum": [
+              "PENDING",
+              "PREPARING",
+              "ON_THE_WAY",
+              "DELIVERED",
+              "CANCELLED"
+            ],
+            "type": "string",
+            "example": "PREPARING"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    }
+  }
+}

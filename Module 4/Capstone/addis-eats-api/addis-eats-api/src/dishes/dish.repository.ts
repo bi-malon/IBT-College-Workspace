@@ -1,0 +1,31 @@
+import { Injectable } from '@nestjs/common';
+import type { Dish } from './dish.types';
+import { DISH_SEED } from './dishes.seed';
+
+export const DISH_REPOSITORY = 'DISH_REPOSITORY';
+
+export interface DishRepository {
+  all(): Dish[];
+  byId(id: number): Dish | undefined;
+  save(d: Dish): Dish;
+}
+
+@Injectable()
+export class InMemoryDishRepository implements DishRepository {
+  private readonly rows = new Map<number, Dish>(
+    DISH_SEED.map((d): [number, Dish] => [d.id, { ...d }]),
+  );
+
+  all(): Dish[] {
+    return [...this.rows.values()];
+  }
+
+  byId(id: number): Dish | undefined {
+    return this.rows.get(id);
+  }
+
+  save(d: Dish): Dish {
+    this.rows.set(d.id, d);
+    return d;
+  }
+}
